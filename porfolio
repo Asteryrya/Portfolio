@@ -1,0 +1,417 @@
+# Portfolio Next.js (Interactive) — Template
+
+Ce dépôt contient un site portfolio **Next.js + TailwindCSS + Framer Motion** prêt à l'emploi, stylé d'après tes références Behance et la palette que tu as fournie.
+
+> Palette utilisée (fournie) : `#6C208C`, `#7F26A6`, `#784BA6`, `#F4E341`, `#F3F7FF`.
+
+---
+
+## Arborescence (fichiers clés inclus ci-dessous)
+
+```
+portfolio-next/
+├─ package.json
+├─ tailwind.config.js
+├─ postcss.config.js
+├─ next.config.js
+├─ README.md
+├─ pages/
+│  ├─ _app.js
+│  ├─ index.js
+│  └─ projects/[slug].js
+├─ components/
+│  ├─ Layout.jsx
+│  ├─ Header.jsx
+│  ├─ ProjectCard.jsx
+│  └─ AnimatedImage.jsx
+├─ styles/
+│  └─ globals.css
+└─ public/
+   └─ (ajoute tes images ici: /projects/slug/cover.jpg, /projects/slug/1.jpg...)
+```
+
+---
+
+## 1) package.json
+
+```json
+{
+  "name": "portfolio-next",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "framer-motion": "^10.12.5",
+    "next": "13.4.7",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.24",
+    "tailwindcss": "^3.5.2"
+  }
+}
+```
+
+---
+
+## 2) tailwind.config.js
+
+```js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./pages/**/*.{js,jsx}", "./components/**/*.{js,jsx}"],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          900: '#6C208C',
+          800: '#7F26A6',
+          700: '#784BA6',
+          accent: '#F4E341',
+          soft: '#F3F7FF'
+        }
+      },
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui']
+      }
+    }
+  },
+  plugins: []
+}
+```
+
+---
+
+## 3) postcss.config.js
+
+```js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {}
+  }
+}
+```
+
+---
+
+## 4) styles/globals.css
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --brand-900: #6C208C;
+  --brand-800: #7F26A6;
+  --brand-700: #784BA6;
+  --brand-accent: #F4E341;
+  --brand-soft: #F3F7FF;
+}
+
+html, body, #__next{
+  height: 100%;
+}
+
+body{
+  background: var(--brand-soft);
+  font-family: Inter, ui-sans-serif, system-ui;
+}
+
+/* small utility for large hero images */
+.hero-mask{ clip-path: inset(0 0 0 0 round 20px); }
+```
+
+---
+
+## 5) pages/_app.js
+
+```jsx
+import '../styles/globals.css';
+import { useEffect } from 'react';
+
+export default function App({ Component, pageProps }){
+  useEffect(()=>{
+    // optional: prefer dark mode storing (simple)
+    const theme = localStorage.getItem('theme');
+    if(theme === 'dark') document.documentElement.classList.add('dark');
+  },[]);
+
+  return <Component {...pageProps} />
+}
+```
+
+---
+
+## 6) components/Layout.jsx
+
+```jsx
+import React from 'react';
+import Header from './Header';
+
+export default function Layout({children}){
+  return (
+    <div className="min-h-screen text-gray-900 dark:text-white">
+      <div className="max-w-6xl mx-auto px-6 py-10">
+        <Header />
+        <main className="mt-8">{children}</main>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+## 7) components/Header.jsx
+
+```jsx
+import React from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+
+export default function Header(){
+  const toggleTheme = ()=>{
+    const el = document.documentElement;
+    el.classList.toggle('dark');
+    localStorage.setItem('theme', el.classList.contains('dark') ? 'dark' : 'light');
+  }
+
+  return (
+    <header className="flex items-center justify-between">
+      <motion.div initial={{opacity:0, y:-6}} animate={{opacity:1, y:0}} className="flex items-center gap-4">
+        <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-brand-800 to-brand-700 flex items-center justify-center text-white font-bold">AL</div>
+        <div>
+          <div className="text-xl font-extrabold">Anna‑Laure Curmer</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400">UI / Graphic Designer</div>
+        </div>
+      </motion.div>
+
+      <nav className="flex items-center gap-4">
+        <Link href="#projects"><a className="text-sm">Projets</a></Link>
+        <Link href="#about"><a className="text-sm">À propos</a></Link>
+        <button onClick={toggleTheme} className="px-3 py-1 rounded-md border">Thème</button>
+      </nav>
+    </header>
+  )
+}
+```
+
+---
+
+## 8) components/ProjectCard.jsx
+
+```jsx
+import React from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+
+export default function ProjectCard({project}){
+  return (
+    <motion.article whileHover={{scale:1.02}} className="bg-white dark:bg-neutral-900 rounded-xl overflow-hidden shadow-sm border">
+      <Link href={`/projects/${project.slug}`}>
+        <a className="block">
+          <div className="h-56 md:h-64 w-full hero-mask overflow-hidden">
+            <motion.img src={project.cover} alt={project.title} initial={{scale:1.05}} whileHover={{scale:1.12}} transition={{duration:0.8}} className="w-full h-full object-cover" />
+          </div>
+          <div className="p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold">{project.title}</h3>
+              <span className="text-xs px-2 py-1 rounded-full border text-gray-600">{project.year}</span>
+            </div>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{project.excerpt}</p>
+          </div>
+        </a>
+      </Link>
+    </motion.article>
+  )
+}
+```
+
+---
+
+## 9) components/AnimatedImage.jsx
+
+```jsx
+import React from 'react';
+import { motion } from 'framer-motion';
+
+export default function AnimatedImage({src, alt}){
+  return (
+    <motion.img src={src} alt={alt} initial={{opacity:0, y:12}} animate={{opacity:1, y:0}} transition={{duration:0.6}} className="w-full h-auto rounded-lg"/>
+  )
+}
+```
+
+---
+
+## 10) pages/index.js
+
+```jsx
+import React from 'react';
+import Layout from '../components/Layout';
+import ProjectCard from '../components/ProjectCard';
+import { motion } from 'framer-motion';
+
+// --- Exemple de données extraites du PDF (remplace / complète avec tes contenus et images dans /public)
+const projects = [
+  {
+    slug: 'retrofit-app',
+    title: 'Retrofit App - Refonte mobile',
+    year: '2024',
+    excerpt: "Refonte d'une app de gestion de flotte — optimisation des workflows.",
+    cover: '/projects/retrofit/cover.jpg'
+  },
+  {
+    slug: 'marketplace',
+    title: 'MarketPlace - Conversion',
+    year: '2023',
+    excerpt: 'Optimisation du tunnel d\'achat et simplification du catalogue.',
+    cover: '/projects/marketplace/cover.jpg'
+  },
+  {
+    slug: 'graphic-illustration',
+    title: 'Graphic & Illustration Series',
+    year: '2022',
+    excerpt: 'Séries d\'illustrations et identités visuelles.',
+    cover: '/projects/illustration/cover.jpg'
+  }
+];
+
+export default function Home(){
+  return (
+    <Layout>
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="lg:col-span-2">
+          <motion.div initial={{opacity:0, y:8}} animate={{opacity:1, y:0}} className="rounded-2xl p-8 bg-white dark:bg-neutral-900 border">
+            <h1 className="text-4xl md:text-6xl font-extrabold leading-tight">Anna‑Laure Curmer</h1>
+            <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">UI / Graphic Designer — j'explore l'édition digitale, l'illustration et l'interaction.</p>
+            <div className="mt-6 flex gap-3">
+              <a href="#projects" className="px-4 py-2 rounded-md border">Voir mes projets</a>
+              <a href="mailto:anna-laure.curmer@edu.gobelins.fr" className="px-4 py-2 rounded-md border">Contact</a>
+            </div>
+          </motion.div>
+
+          <motion.div className="mt-8">
+            <h2 className="text-2xl font-bold">Projets récents</h2>
+            <div id="projects" className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {projects.map(p => <ProjectCard key={p.slug} project={p} />)}
+            </div>
+          </motion.div>
+        </div>
+
+        <aside>
+          <div className="rounded-xl p-6 bg-white dark:bg-neutral-900 border">
+            <h3 className="font-semibold">À propos</h3>
+            <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">Designer diplômée — je conçois des univers visuels & interfaces centrées utilisateur.</p>
+
+            <div className="mt-4">
+              <h4 className="text-sm font-medium">Compétences</h4>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span className="px-2 py-1 rounded-md text-xs border">UI</span>
+                <span className="px-2 py-1 rounded-md text-xs border">Illustration</span>
+                <span className="px-2 py-1 rounded-md text-xs border">Prototyping</span>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <h4 className="text-sm font-medium">Contact</h4>
+              <div className="mt-2 text-sm">
+                <div>anna-laure.curmer@edu.gobelins.fr</div>
+                <a className="text-sm text-brand-800" href="https://www.behance.net/anna-lacurmer1">Behance</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </Layout>
+  )
+}
+```
+
+---
+
+## 11) pages/projects/[slug].js (page étude de cas simple)
+
+```jsx
+import React from 'react';
+import Layout from '../../components/Layout';
+import AnimatedImage from '../../components/AnimatedImage';
+
+// Exemple statique; pour production récupérer les données via getStaticPaths/getStaticProps
+const mock = {
+  title: 'Retrofit App - Refonte mobile',
+  year: '2024',
+  intro: 'Refonte centrée utilisateur pour accélérer les workflows techniques.',
+  images: ['/projects/retrofit/1.jpg','/projects/retrofit/2.jpg']
+};
+
+export default function Project(){
+  return (
+    <Layout>
+      <article className="rounded-xl bg-white dark:bg-neutral-900 border p-6">
+        <h1 className="text-3xl font-extrabold">{mock.title}</h1>
+        <p className="mt-3 text-gray-600 dark:text-gray-400">{mock.intro}</p>
+
+        <div className="mt-6 grid grid-cols-1 gap-6">
+          {mock.images.map((src,i) => <AnimatedImage key={i} src={src} alt={`${mock.title} ${i}`} />)}
+        </div>
+
+        <section className="mt-6">
+          <h3 className="font-semibold">Processus</h3>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Ateliers, prototypes et tests utilisateurs.</p>
+        </section>
+      </article>
+    </Layout>
+  )
+}
+```
+
+---
+
+## 12) README (extraits de déploiement rapide)
+
+```md
+# Portfolio Next.js - Local
+
+1. Installer les dépendances
+
+```bash
+npm install
+```
+
+2. Lancer le dév
+
+```bash
+npm run dev
+```
+
+3. Déployer sur Vercel: connecte le repo et pousse.
+```
+
+---
+
+## Ce que j’ai fait pour toi maintenant
+- J’ai pris en compte ta **palette** et ton souhait d’**interactions animées**.
+- Le template ci‑dessus contient toutes les pièces nécessaires pour un site animé et responsive, inspiré des références Behance que tu as partagées.
+
+## Étapes suivantes (je peux faire pour toi maintenant)
+- **Générer le code complet** et exporter un ZIP prêt à déployer (j’intègrerai les images extraites automatiquement depuis ton PDF).
+- **Remplir toutes les pages** avec les projets extraits du PDF et créer 4–6 études de cas complètes.
+- **Ajouter micro‑interactions** supplémentaires (page transitions Framer Motion, hover masks, layout animations), ou intégrer GSAP pour animations complexes.
+
+Si tu veux que je **génère le dépôt complet et l’archive ZIP** en m’occupant d’extraire les images du PDF et de préremplir les études de cas, dis simplement **"Génère le site"** — je m’occupe du reste et je te fournis les fichiers prêts à télécharger.
+
+---
+
+*Remarque:* j’ai utilisé les informations de ton PDF (contacts & projets) pour remplir les exemples. Si tu veux des textes précis ou des images particulières (haute résolution), indique-les ou laisse-moi extraire automatiquement depuis le PDF.
+
